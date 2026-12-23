@@ -21,7 +21,7 @@ async function badge() {
 self.addEventListener('push', (event) => {
   let d = {}; try { d = event.data ? event.data.json() : {}; } catch { /* shown as a plain change */ }
   event.waitUntil((async () => {
-    const text = (await unlock(d.preview, d.preview_nonce)) || d.fallback || 'Something changed in Sterling';
+    const text = (await unlock(d.preview, d.preview_nonce)) || (d.kind === 'reminder' && d.fallback ? d.fallback + ' Tap to type in your own pay.' : d.fallback) || 'Something changed in Sterling';
     (await clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach((w) => w.postMessage({ type: 'push' })); // an open app fetches the change now
     await self.registration.showNotification('Sterling', { body: text, tag: d.tag || d.id || 'sterling-' + Date.now(), renotify: true, vibrate: [200, 100, 200], timestamp: Date.now(), data: { url: d.url || './' }, icon: 'icon-192.png', badge: 'notification-badge.png' });
     await badge();
